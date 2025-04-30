@@ -1,0 +1,16 @@
+﻿build/
+dist/
+out/
+nbproject/private/
+lib/db-derby-10.17.1/
+lib/db/
+bue/
+sample/
+sgp/
+bue.rar
+derby.log
+derby.properties
+*.class
+*.log
+*.lck
+.DS_Store

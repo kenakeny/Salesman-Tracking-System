@@ -4,7 +4,6 @@
  */
 package salesmantrackingg22;
 import java.sql.*;
-import java.util.*;
 /**
  *
  * @author user
@@ -13,10 +12,7 @@ public class Commission {
     private int commissionID;
     private double amount;
     private String status;
-   private static double threshold1, threshold2, threshold3;
-    private static double percentage1, percentage2, percentage3;
-    
-    
+
     public Commission(double amount){this.amount=amount;}
 
     public int getCommissionID() {
@@ -43,105 +39,36 @@ public class Commission {
         this.status = status;
     }
 
-    public static double getThreshold1() {
-        return threshold1;
-    }
+    /**
+     * Stores the threshold rules on every existing commission, in one statement so they can't be half applied.
+     * shortcut: the rules are only stored, nothing computes with them yet; when they should set the
+     * commission of new sales, move them to a table of their own.
+     *
+     * @return false if there are no commissions to store them on
+     */
+    public static boolean updateRules(double threshold1, double threshold2, double threshold3,
+            double percentage1, double percentage2, double percentage3) throws SQLException {
+        InputValidator.nonNegative(threshold1, "Threshold 1");
+        InputValidator.nonNegative(threshold2, "Threshold 2");
+        InputValidator.nonNegative(threshold3, "Threshold 3");
+        if (threshold1 >= threshold2 || threshold2 >= threshold3) {
+            throw new IllegalArgumentException("Thresholds must be in ascending order.");
+        }
+        InputValidator.percentage(percentage1, "Percentage 1");
+        InputValidator.percentage(percentage2, "Percentage 2");
+        InputValidator.percentage(percentage3, "Percentage 3");
 
-    
-    public static double getThreshold2() {
-        return threshold2;
-    }
-
-    public static double getThreshold3() {
-        return threshold3;
-    }
-
-    public static double getPercentage1() {
-        return percentage1;
-    }
-
-        public static double getPercentage2() {
-        return percentage2;
-    }
-    public static double getPercentage3() {
-        return percentage3;
-    }
-    public static void setThreshold1(double threshold1) throws SQLException {
-        String sql = "UPDATE commissions SET threshold1 = ?";
-
-        try (Connection conn = DBConnection.getConnection()) {
-            PreparedStatement ps = conn.prepareStatement(sql);
+        String sql = "UPDATE commissions SET threshold1 = ?, threshold2 = ?, threshold3 = ?, "
+                + "percentage1 = ?, percentage2 = ?, percentage3 = ?";
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setDouble(1, threshold1);
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            throw new SQLException("Error updating threshold1.");
-        }
-    }
-
-    public static void setThreshold2(double threshold2) throws SQLException {
-        String sql = "UPDATE commissions SET threshold2 = ?";
-
-        try (Connection conn = DBConnection.getConnection()) {
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setDouble(1, threshold2);
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            throw new SQLException("Error updating threshold2.");
-        }
-    }
-
-    public static void setThreshold3(double threshold3) throws SQLException {
-        String sql = "UPDATE commissions SET threshold3 = ?";
-
-        try (Connection conn = DBConnection.getConnection()) {
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setDouble(1, threshold3);
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            throw new SQLException("Error updating threshold3.");
-        }
-    }
-
-    public static void setPercentage1(double percentage1) throws SQLException {
-        String sql = "UPDATE commissions SET percentage1 = ?";
-
-        try (Connection conn = DBConnection.getConnection()) {
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setDouble(1, percentage1);
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            throw new SQLException("Error updating percentage1.");
-        }
-    }
-
-    public static void setPercentage2(double percentage2) throws SQLException {
-        String sql = "UPDATE commissions SET percentage2 = ?";
-
-        try (Connection conn = DBConnection.getConnection()) {
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setDouble(1, percentage2);
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            throw new SQLException("Error updating percentage2.");
-        }
-    }
-
-    public static void setPercentage3(double percentage3) throws SQLException {
-        String sql = "UPDATE commissions SET percentage3 = ?";
-
-        try (Connection conn = DBConnection.getConnection()) {
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setDouble(1, percentage3);
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            throw new SQLException("Error updating percentage3.");
+            ps.setDouble(2, threshold2);
+            ps.setDouble(3, threshold3);
+            ps.setDouble(4, percentage1);
+            ps.setDouble(5, percentage2);
+            ps.setDouble(6, percentage3);
+            return ps.executeUpdate() > 0;
         }
     }
 }
-    

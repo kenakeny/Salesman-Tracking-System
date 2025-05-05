@@ -29,9 +29,12 @@ public class CreateSalesmanFrame extends JFrame {
         try {
             double salesGoal = Double.parseDouble(goalText);
 
-            adminInteraction.createNewSalesman(username, password, salesGoal);
-            statusLabel.setText("Salesman created successfully.");
-            clearFields();
+            if (adminInteraction.createNewSalesman(username, password, salesGoal)) {
+                statusLabel.setText("Salesman created successfully.");
+                clearFields();
+            } else {
+                statusLabel.setText("Failed. Is the username taken?");
+            }
 
         } catch (NumberFormatException ex) {
             statusLabel.setText("Sales goal must be a number.");
@@ -236,7 +239,6 @@ public class CreateSalesmanFrame extends JFrame {
 
     private void createButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_createButtonActionPerformed
         createSalesman();
-        clearFields();
     }//GEN-LAST:event_createButtonActionPerformed
 
     /**

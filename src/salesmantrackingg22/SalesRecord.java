@@ -17,14 +17,15 @@ public class SalesRecord {
     private double amount;
     private Commission commission;
     private int salesmanID;
+    private int destinationID;
 
     public SalesRecord() {}
 
     public SalesRecord(LocalDate date, double amount, int salesmanID) {
-       commission = new Commission (amount);
         this.date = date;
         this.amount = amount;
         this.salesmanID = salesmanID;
+        this.commission = new Commission(calculateComission());
     }
 
     public int getRecordID() {
@@ -67,8 +68,18 @@ public class SalesRecord {
         this.salesmanID = salesmanID;
     }
 
- public double calculateComission() {
- return 200.0; }
+    public int getDestinationID() {
+        return destinationID;
+    }
+
+    public void setDestinationID(int destinationID) {
+        this.destinationID = destinationID;
+    }
+
+    public final double calculateComission() {
+        return CommissionCalculator.DEFAULT.baseCommission(amount);
+    }
+
     @Override
     public String toString() { // get record details
         return "SalesRecord{" + "ID=" + recordID + ", date=" + date + ", amount=" + amount +

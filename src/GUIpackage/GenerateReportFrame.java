@@ -113,15 +113,14 @@ public class GenerateReportFrame extends JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void generatebuttonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_generatebuttonActionPerformed
-        String text = input.getText();
-
-        if (reporttype.getSelectedItem().equals("Destination")) {
-            adminInteraction.generateSalesmanReport(text, "Destination", LocalDate.now(), 0);
-
-        } else {
-            adminInteraction.generateSalesmanReport(text, "Salesman", LocalDate.now(), 1);
+        String type = (String) reporttype.getSelectedItem();
+        try {
+            boolean saved = adminInteraction.generateSalesmanReport(input.getText().trim(), type,
+                    LocalDate.now(), type.equals("Salesman") ? 0 : 1);
+            messageLabel.setText(saved ? "Report Generated!" : "Report failed.");
+        } catch (NumberFormatException e) {
+            messageLabel.setText("Enter a numeric ID.");
         }
-        messageLabel.setText("Report Generated!");
     }//GEN-LAST:event_generatebuttonActionPerformed
 
     private void reporttypeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_reporttypeActionPerformed

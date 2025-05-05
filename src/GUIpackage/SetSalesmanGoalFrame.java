@@ -162,9 +162,15 @@ public class SetSalesmanGoalFrame extends JFrame {
 
     private void setGoalButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_setGoalButtonActionPerformed
         if (!salesGoalField.getText().isEmpty() && !salesmanIdField.getText().isEmpty()) {
-            adminInteraction.SetGoal(Integer.parseInt(salesmanIdField.getText()), Double.parseDouble(salesGoalField.getText()));
-            messagelabel.setText("Goal set successfully!");
-
+            try {
+                boolean updated = adminInteraction.SetGoal(Integer.parseInt(salesmanIdField.getText().trim()),
+                        Double.parseDouble(salesGoalField.getText().trim()));
+                messagelabel.setText(updated ? "Goal set successfully!" : "Salesman not found.");
+            } catch (NumberFormatException e) {
+                messagelabel.setText("ID and goal must be numbers.");
+            } catch (IllegalArgumentException | java.sql.SQLException e) {
+                messagelabel.setText(e.getMessage());
+            }
         } else {
             messagelabel.setText("please fill both fields");
         }

@@ -4,15 +4,11 @@
  */
 package GUIpackage;
 import Controller.SalesmanInteraction;
-import Controller.SalesmanInteraction;
-import java.util.ArrayList;
-import javax.swing.JFrame;
+import java.sql.SQLException;
+import java.util.List;
 import javax.swing.JList;
-import salesmantrackingg22.*;
 import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.table.DefaultTableModel;
 
 /**
  *
@@ -45,56 +41,15 @@ public void login(String username, String password) {
         }
     }
 
-//public void displayCommissions(){
-//
-//ArrayList<SalesRecord> records = SalesRecord.getSalesRecordsBySalesman  (SalesmanInteraction.getSalesman().getSalesmanID());
-//        ArrayList<Commission> commissions = new ArrayList<>();
-//
-//        for (SalesRecord record : records) {
-//            commissions.add(record.getCommission());
-//        }
-//
-//        JFrame frame = new JFrame("Commission Report");
-//        frame.setSize(600, 400);
-//
-//        String[] columnNames = {"Commission ID", "Amount", "Status"};
-//        DefaultTableModel model = new DefaultTableModel(columnNames, 0);
-//
-//        for (Commission commission : commissions) {
-//            Object[] row = {
-//                commission.getCommissionID(),
-//                commission.getAmount(),
-//                commission.getStatus()
-//            };
-//            model.addRow(row);
-//        }
-//
-//        JTable table = new JTable(model);
-//        JScrollPane scrollPane = new JScrollPane(table);
-//        frame.add(scrollPane);
-//        frame.setVisible(true);
-//    }
-//public void displayDestinations() {
-//    int salesmanID = salesmanInteraction.getSalesman().getSalesmanID();  // Get the ID of the current logged-in salesman
-//
-//   // ArrayList<String> destinations = Destination.getDestinationsForSalesman(salesmanID);
-//
-//    String[] destinationArray = new String[destinations.size()];
-//for (int i = 0; i < destinations.size(); i++) {
-//    destinationArray[i] = destinations.get(i);
-//}
-//JList<String> destinationsList = new JList<>(destinationArray);
-//
-//    JScrollPane scrollPane = new JScrollPane(destinationsList);
-//
-//    JFrame frame = new JFrame("Destinations List");
-//    frame.setSize(300, 200);
-//    frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-//
-//    frame.add(scrollPane);
-//    frame.setVisible(true);
-//
-//}
+    private void showList(String title, List<?> items) {
+        Object content = items.isEmpty() ? "Nothing to show yet." : new JScrollPane(new JList<>(items.toArray()));
+        JOptionPane.showMessageDialog(this, content, title, JOptionPane.PLAIN_MESSAGE);
+    }
+
+    private void showError(Exception e) {
+        e.printStackTrace();
+        JOptionPane.showMessageDialog(this, e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+    }
 
     
     /**
@@ -335,7 +290,7 @@ public void login(String username, String password) {
 
         jLabel8.setForeground(new java.awt.Color(23, 23, 30));
         jLabel8.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel8.setIcon(new javax.swing.ImageIcon(getClass().getResource("/GUIPackage/Images/DisplayCommisionIcon.png"))); // NOI18N
+        jLabel8.setIcon(new javax.swing.ImageIcon(getClass().getResource("/GUIpackage/Images/DisplayCommisionIcon.png"))); // NOI18N
         jLabel8.setToolTipText("");
 
         DisplayCommisionBtn.setBackground(new java.awt.Color(27, 121, 246));
@@ -374,7 +329,7 @@ public void login(String username, String password) {
 
         jLabel9.setForeground(new java.awt.Color(23, 23, 30));
         jLabel9.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel9.setIcon(new javax.swing.ImageIcon(getClass().getResource("/GUIPackage/Images/DisplayDestinationIcon.png"))); // NOI18N
+        jLabel9.setIcon(new javax.swing.ImageIcon(getClass().getResource("/GUIpackage/Images/DisplayDestinationIcon.png"))); // NOI18N
         jLabel9.setToolTipText("");
 
         DisplayDestinationBtn.setBackground(new java.awt.Color(27, 121, 246));
@@ -413,7 +368,7 @@ public void login(String username, String password) {
 
         jLabel11.setForeground(new java.awt.Color(23, 23, 30));
         jLabel11.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel11.setIcon(new javax.swing.ImageIcon(getClass().getResource("/GUIPackage/Images/ManageSalesIcon.png"))); // NOI18N
+        jLabel11.setIcon(new javax.swing.ImageIcon(getClass().getResource("/GUIpackage/Images/ManageSalesIcon.png"))); // NOI18N
         jLabel11.setToolTipText("");
 
         ManageSalesBtn.setBackground(new java.awt.Color(27, 121, 246));
@@ -452,7 +407,7 @@ public void login(String username, String password) {
 
         jLabel10.setForeground(new java.awt.Color(23, 23, 30));
         jLabel10.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel10.setIcon(new javax.swing.ImageIcon(getClass().getResource("/GUIPackage/Images/Settings.png"))); // NOI18N
+        jLabel10.setIcon(new javax.swing.ImageIcon(getClass().getResource("/GUIpackage/Images/Settings.png"))); // NOI18N
         jLabel10.setToolTipText("");
 
         TotalSalesBtn.setBackground(new java.awt.Color(27, 121, 246));
@@ -582,19 +537,36 @@ public void login(String username, String password) {
     }//GEN-LAST:event_revealMouseReleased
 
     private void DisplayCommisionBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_DisplayCommisionBtnActionPerformed
-        // TODO add your handling code here:
+        try {
+            showList("Commissions", salesmanInteraction.displayCommissions());
+        } catch (SQLException e) {
+            showError(e);
+        }
     }//GEN-LAST:event_DisplayCommisionBtnActionPerformed
 
     private void DisplayDestinationBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_DisplayDestinationBtnActionPerformed
-        // TODO add your handling code here:
+        try {
+            showList("Destinations", salesmanInteraction.displayDestination());
+        } catch (SQLException e) {
+            showError(e);
+        }
     }//GEN-LAST:event_DisplayDestinationBtnActionPerformed
 
     private void TotalSalesBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_TotalSalesBtnActionPerformed
-        // TODO add your handling code here:
+        try {
+            new TotalSalesFrame(salesmanInteraction.calculateTSales(), salesmanInteraction).setVisible(true);
+        } catch (IllegalStateException e) {
+            showError(e);
+        }
     }//GEN-LAST:event_TotalSalesBtnActionPerformed
 
     private void ManageSalesBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ManageSalesBtnActionPerformed
-        // TODO add your handling code here:
+        try {
+            new ManageSalesFrame(salesmanInteraction.getSalesRecords(),
+                    salesmanInteraction.getSalesman().getSalesmanID(), salesmanInteraction).setVisible(true);
+        } catch (IllegalStateException e) {
+            showError(e);
+        }
     }//GEN-LAST:event_ManageSalesBtnActionPerformed
 
     /**

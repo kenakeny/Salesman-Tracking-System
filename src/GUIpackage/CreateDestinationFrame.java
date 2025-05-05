@@ -131,9 +131,10 @@ public class CreateDestinationFrame extends JFrame {
     }//GEN-LAST:event_destinationFieldActionPerformed
 
     private void createButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_createButtonActionPerformed
-        if (!destinationField.getText().isEmpty()) {
-            adminInteraction.createNewDestination((String) destinationField.getText());
-            messageLabel.setText("Destination created successfully");
+        String location = destinationField.getText().trim();
+        if (!location.isEmpty()) {
+            messageLabel.setText(adminInteraction.createNewDestination(location)
+                    ? "Destination created successfully" : "Failed. Does it already exist?");
         } else {
             messageLabel.setText("destination must have a location.");
         }    }//GEN-LAST:event_createButtonActionPerformed

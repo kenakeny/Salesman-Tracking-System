@@ -4,7 +4,6 @@
  */
 package salesmantrackingg22;
 import java.sql.*;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,110 +24,183 @@ public class Salesman extends User {
     public int getSalesmanID() { return salesmanID; }
     public void setSalesmanID(int salesmanID) { this.salesmanID = salesmanID; }
 
-    public ArrayList<String> ViewCommissions(String username) throws SQLException {
-    try (Connection conn = DBConnection.getConnection()) {
-        String sql = "SELECT r.record_id, r.date, r.amount, c.status, c.commission_amount " +
-                "FROM sales_records r " +
-                "JOIN salesmen s ON r.salesman_id = s.salesman_id " +
-                "JOIN commissions c ON r.record_id = c.record_id " +
-                "WHERE s.username = ?";
-        
-        PreparedStatement ps = conn.prepareStatement(sql);
-        ps.setString(1, username);
-        ResultSet rs = ps.executeQuery();
-        
-        ArrayList<String> commissionList = new ArrayList<>();
-        while (rs.next()) {
-            String record = "ID: " + rs.getInt("record_id") +
-                    ", Date: " + rs.getDate("date") +
-                    ", Sale Amount: " + rs.getDouble("amount") +
-                    ", Commission Amount: " + rs.getDouble("commission_amount") +
-                    ", Status: " + rs.getString("status");
-            commissionList.add(record);
-        }
-        
-        if (commissionList.isEmpty()) {
-            return null;
-        } else {
+    public ArrayList<String> ViewCommissions() throws SQLException {
+        String sql = "SELECT r.record_id, r.date, r.amount, c.status, c.amount AS commission_amount "
+                + "FROM sales_records r "
+                + "JOIN commissions c ON r.record_id = c.record_id "
+                + "WHERE r.salesman_id = ? ORDER BY r.record_id";
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, salesmanID);
+            ArrayList<String> commissionList = new ArrayList<>();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    commissionList.add("ID: " + rs.getInt("record_id")
+                            + ", Date: " + rs.getDate("date")
+                            + ", Sale Amount: " + rs.getDouble("amount")
+                            + ", Commission Amount: " + rs.getDouble("commission_amount")
+                            + ", Status: " + rs.getString("status"));
+                }
+            }
             return commissionList;
         }
     }
-}
-    public ArrayList<String> ViewDestinations(String username) throws SQLException {
-    try (Connection conn = DBConnection.getConnection()) {
-        
-        String sql = "SELECT d.location FROM destinations AS d " +
-                     "JOIN destinations_salesman ds ON d.destination_id = ds.destination_id " +
-                     "WHERE ds.salesman_id = ?";
-        
-        PreparedStatement ps = conn.prepareStatement(sql);
-        ps.setInt(1, this.salesmanID);
-        ResultSet rs = ps.executeQuery();
-        ArrayList<String> destinationList = new ArrayList<>();
-        while (rs.next()) {
-            destinationList.add(rs.getString("location"));
-        }
-        return destinationList;
-    }
-}
-    public void addSale( Date date, double amount, int d_id) throws SQLException {
-        try (Connection conn = DBConnection.getConnection()) {
-            
-            String insertSaleSql = "INSERT INTO sales_records (salesman_id, destination_id, amount, date) VALUES (?, ?, ?, ?)";
-            PreparedStatement insertSalePs = conn.prepareStatement(insertSaleSql, Statement.RETURN_GENERATED_KEYS);
-            insertSalePs.setInt(1, this.salesmanID);
-            insertSalePs.setInt(2, d_id);
-            insertSalePs.setDouble(3, amount);
-            insertSalePs.setDate(4, (date));
-            insertSalePs.execute();
+
+    public ArrayList<Destination> ViewDestinations() throws SQLException {
+        String sql = "SELECT d.destination_id, d.location FROM destinations d "
+                + "JOIN destination_salesmen ds ON d.destination_id = ds.destination_id "
+                + "WHERE ds.salesman_id = ? ORDER BY d.location";
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, salesmanID);
+            ArrayList<Destination> destinationList = new ArrayList<>();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    destinationList.add(new Destination(rs.getInt("destination_id"), rs.getString("location")));
+                }
+            }
+            return destinationList;
         }
     }
+
+    public List<SalesRecord> getSalesRecords() throws SQLException {
+        String sql = "SELECT r.record_id, r.date, r.amount, r.destination_id FROM sales_records r "
+                + "WHERE r.salesman_id = ? ORDER BY r.record_id";
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, salesmanID);
+            List<SalesRecord> records = new ArrayList<>();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    SalesRecord record = new SalesRecord(
+                            rs.getDate("date").toLocalDate(), rs.getDouble("amount"), salesmanID);
+                    record.setRecordID(rs.getInt("record_id"));
+                    record.setDestinationID(rs.getInt("destination_id"));
+                    records.add(record);
+                }
+            }
+            return records;
+        }
+    }
+
+    /**
+     * Saves the sale together with its pending commission at the default base rate.
+     *
+     * @return the new record's ID
+     */
+    public int addSale(Date date, double amount, int d_id) throws SQLException {
+        double commission = CommissionCalculator.DEFAULT.baseCommission(amount);
+        return inTransaction(conn -> {
+            int recordId;
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "INSERT INTO sales_records (salesman_id, destination_id, amount, date) VALUES (?, ?, ?, ?)",
+                    Statement.RETURN_GENERATED_KEYS)) {
+                ps.setInt(1, salesmanID);
+                ps.setInt(2, d_id);
+                ps.setDouble(3, amount);
+                ps.setDate(4, date);
+                ps.executeUpdate();
+                try (ResultSet keys = ps.getGeneratedKeys()) {
+                    keys.next();
+                    recordId = keys.getInt(1);
+                }
+            }
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "INSERT INTO commissions (record_id, amount, status) VALUES (?, ?, 'PENDING')")) {
+                ps.setInt(1, recordId);
+                ps.setDouble(2, commission);
+                ps.executeUpdate();
+            }
+            return recordId;
+        });
+    }
+
+    /**
+     * Updates the sale and its commission. A commission that was already paid keeps its amount.
+     *
+     * @return false if this salesman has no such record
+     */
     public boolean editSale(int recordId, Date date, double amount, int d_id) throws SQLException {
-        try (Connection conn = DBConnection.getConnection()){
-           
-            // Update the sales record
-            String updateSaleSql = "UPDATE sales_records SET date = ?, amount = ?, product_id = ? WHERE record_id = ?";
-            PreparedStatement updateSalePs = conn.prepareStatement(updateSaleSql);
-            updateSalePs.setDate(1, date);
-            updateSalePs.setDouble(2, amount);
-            updateSalePs.setInt(3, d_id);
-            updateSalePs.setInt(4, recordId);
-            updateSalePs.execute();
+        double commission = CommissionCalculator.DEFAULT.baseCommission(amount);
+        return inTransaction(conn -> {
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE sales_records SET date = ?, amount = ?, destination_id = ? "
+                    + "WHERE record_id = ? AND salesman_id = ?")) {
+                ps.setDate(1, date);
+                ps.setDouble(2, amount);
+                ps.setInt(3, d_id);
+                ps.setInt(4, recordId);
+                ps.setInt(5, salesmanID);
+                if (ps.executeUpdate() == 0) {
+                    return false;
+                }
+            }
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE commissions SET amount = ? WHERE record_id = ? AND status <> 'PAID'")) {
+                ps.setDouble(1, commission);
+                ps.setInt(2, recordId);
+                ps.executeUpdate();
+            }
             return true;
-            
-        } catch (SQLException e) {
-           
-            throw e;
-        }
+        });
     }
+
+    /** @return false if this salesman has no such record */
     public boolean removeSale(int recordId) throws SQLException {
-        try (Connection conn = DBConnection.getConnection()){
-            
-            String deleteSaleSql = "DELETE FROM sales_records WHERE record_id = ?";
-            PreparedStatement deleteSalePs = conn.prepareStatement(deleteSaleSql);
-            deleteSalePs.setInt(1, recordId);
-            deleteSalePs.execute();
-            return true;
-            
-        } catch (SQLException e) {
-            throw e;
+        return inTransaction(conn -> {
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "DELETE FROM commissions WHERE record_id IN "
+                    + "(SELECT r.record_id FROM sales_records r WHERE r.record_id = ? AND r.salesman_id = ?)")) {
+                ps.setInt(1, recordId);
+                ps.setInt(2, salesmanID);
+                ps.executeUpdate();
+            }
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "DELETE FROM sales_records WHERE record_id = ? AND salesman_id = ?")) {
+                ps.setInt(1, recordId);
+                ps.setInt(2, salesmanID);
+                return ps.executeUpdate() > 0;
+            }
+        });
+    }
+
+    public double getTotalSales() throws SQLException {
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(
+                        "SELECT SUM(amount) FROM sales_records WHERE salesman_id = ?")) {
+            ps.setInt(1, salesmanID);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getDouble(1) : 0;
+            }
         }
     }
-    public void getTotalSales() throws SQLException {
-    try (Connection conn = DBConnection.getConnection()){
-        
-        // Calculate total sales for this salesman
-        String totalSalesSql = "SELECT SUM(amount) AS total FROM sales_records WHERE salesman_id = ?";
-        PreparedStatement totalSalesPs = conn.prepareStatement(totalSalesSql);
-        totalSalesPs.setInt(1, this.salesmanID);
-        totalSalesPs.execute();
+
+    private interface SqlWork<T> {
+        T run(Connection conn) throws SQLException;
     }
-}
+
+    /** Rolls back on failure: Derby refuses to close a connection with an open transaction. */
+    private static <T> T inTransaction(SqlWork<T> work) throws SQLException {
+        try (Connection conn = DBConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                T result = work.run(conn);
+                conn.commit();
+                return result;
+            } catch (SQLException | RuntimeException e) {
+                conn.rollback();
+                throw e;
+            }
+        }
+    }
+
     public double getSalesGoal() { return salesGoal; }
-    public void setSalesGoal(double salesGoal) { this.salesGoal = salesGoal; }
+    public void setSalesGoal(double salesGoal) {
+        this.salesGoal = InputValidator.nonNegative(salesGoal, "Sales goal");
+    }
 
     @Override
     public String toString() {
-        return "Salesman{" + "ID=" + salesmanID +  "', goal=" + salesGoal + ", " + super.toString() + "}";
+        return "Salesman{" + "ID=" + salesmanID +  ", goal=" + salesGoal + ", " + super.toString() + "}";
     }
 }

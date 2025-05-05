@@ -1,15 +1,9 @@
-        /*
+/*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package salesmantrackingg22;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.util.ArrayList;
-import salesmantrackingg22.DBConnection;
-import java.sql.*;
-import salesmantrackingg22.Salesman;
 /**
  *
  * @author user
@@ -30,12 +24,10 @@ public class Destination {
 
     public String getLocation() { return location; }
     public void setLocation(String location) { this.location = location; }
-    
-    
-    
+
+    /** Just the location, because Swing lists and pickers display toString(). */
     @Override
     public String toString() {
-        return "Destination{" + "ID=" + destinationID + ", location='" + location + "'}";
+        return location;
     }
-    
-};
+}

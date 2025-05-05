@@ -5,6 +5,8 @@ package GUIpackage;
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 
+import salesmantrackingg22.CommissionCalculator;
+import salesmantrackingg22.GoalProgress;
 import salesmantrackingg22.SalesRecord;
 import Controller.*;
 import java.util.List;
@@ -22,9 +24,13 @@ public class TotalSalesFrame extends javax.swing.JFrame {
         this.salesRecords = salesmanInteraction.getSalesRecords();
         this.salesmanID = salesmanInteraction.getSalesman() != null ? salesmanInteraction.getSalesman().getSalesmanID() : 0;
         if (this.salesmanID == 0) {
-            JOptionPane.showMessageDialog(this, "No salesman logged in. Displaying all records.", "Warning", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "No salesman logged in.", "Warning", JOptionPane.WARNING_MESSAGE);
         }
         initComponents();
+        // The form's near-white text is unreadable on the default light background
+        for (java.awt.Component c : new java.awt.Component[]{jLabel1, totalSalesLabel, closeButton}) {
+            c.setForeground(java.awt.Color.BLACK);
+        }
         displayTotalSales();
         displayBreakdown();
     }
@@ -35,6 +41,13 @@ public class TotalSalesFrame extends javax.swing.JFrame {
 
     private void displayBreakdown() {
         StringBuilder sb = new StringBuilder();
+        GoalProgress progress = salesmanInteraction.getGoalProgress();
+        if (progress.salesGoal() > 0) {
+            sb.append(String.format("Goal: $%.2f, %.1f%% complete, $%.2f remaining%n",
+                    progress.salesGoal(), progress.completionPercent(), progress.remaining()));
+        }
+        sb.append(String.format("Commission including goal bonus: $%.2f%n%n",
+                CommissionCalculator.DEFAULT.calculate(progress)));
         for (SalesRecord record : salesRecords) {
             if (salesmanID == 0 || record.getSalesmanID() == salesmanID) {
                 sb.append("Date: ").append(record.getDate())
@@ -154,8 +167,7 @@ public class TotalSalesFrame extends javax.swing.JFrame {
 
         java.awt.EventQueue.invokeLater(() -> {
             SalesmanInteraction si = new SalesmanInteraction();
-            double total = si.calculateTSales();
-           new ManageSalesFrame(si.getSalesRecords(), 1, si).setVisible(true);
+            new TotalSalesFrame(si.calculateTSales(), si).setVisible(true);
         });
     }
 

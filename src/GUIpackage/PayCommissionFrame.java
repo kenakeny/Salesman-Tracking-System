@@ -123,9 +123,15 @@ private AdminInteraction adminInteraction;
 
     private void paybuttonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_paybuttonActionPerformed
         if(!salesRecordID.getText().isEmpty()){
-           int recordid= Integer.parseInt(salesRecordID.getText());
-            adminInteraction.payCommission(recordid);
-        messageLabel6.setText("Commission Paid!");}
+            try {
+                boolean paid = adminInteraction.payCommission(Integer.parseInt(salesRecordID.getText().trim()));
+                messageLabel6.setText(paid ? "Commission Paid!" : "Not found or already paid.");
+            } catch (NumberFormatException e) {
+                messageLabel6.setText("Enter a numeric ID.");
+            } catch (java.sql.SQLException e) {
+                messageLabel6.setText(e.getMessage());
+            }
+        }
         else{
             messageLabel6.setText("Enter SalesID");
         }

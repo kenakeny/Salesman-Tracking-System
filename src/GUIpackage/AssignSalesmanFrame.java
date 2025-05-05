@@ -1,13 +1,8 @@
 package GUIpackage;
 
-import salesmantrackingg22.*;
+import salesmantrackingg22.DBConnection;
 import Controller.*;
-import javax.swing.*;
-import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.sql.*;
-import java.util.ArrayList;
 import javax.swing.*;
 
 public class AssignSalesmanFrame extends JFrame {
@@ -17,51 +12,23 @@ public class AssignSalesmanFrame extends JFrame {
     public AssignSalesmanFrame(AdminInteraction adminInteraction) {
         this.adminInteraction = adminInteraction;
         initComponents();
-        try (Connection conn = DBConnection.getConnection()) {
-            String sql = "SELECT  username FROM salesmen";
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
+        fill(salesmanComboBox, "SELECT username FROM salesmen", "No Salesmen Available");
+        fill(destinationComboBox, "SELECT location FROM destinations", "No Destinations Available");
+    }
 
-            ArrayList<String> salesmanList = new ArrayList<>();
+    private static void fill(JComboBox<String> comboBox, String sql, String placeholder) {
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                String salesman = rs.getString("username");
-                salesmanList.add(salesman);
+                comboBox.addItem(rs.getString(1));
             }
-
-            if (salesmanList.isEmpty()) {
-                salesmanComboBox.addItem("No Salesmen Available");
-            } else {
-                for (String salesman : salesmanList) {
-                    salesmanComboBox.addItem(salesman);
-                }
+            if (comboBox.getItemCount() == 0) {
+                comboBox.addItem(placeholder);
             }
         } catch (SQLException e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Error fetching salesman data: " + e.getMessage());
-        }
-
-        try (Connection conn = DBConnection.getConnection()) {
-            String sql = "SELECT location FROM destinations";
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
-
-            ArrayList<String> destinationList = new ArrayList<>();
-            while (rs.next()) {
-                String destination = rs.getString("location");
-                destinationList.add(destination);
-            }
-
-            // If no destinations, add a placeholder
-            if (destinationList.isEmpty()) {
-                destinationComboBox.addItem("No Destinations Available");
-            } else {
-                for (String destination : destinationList) {
-                    destinationComboBox.addItem(destination);
-                }
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Error fetching destination data: " + e.getMessage());
+            JOptionPane.showMessageDialog(null, "Error fetching data: " + e.getMessage());
         }
     }
 
@@ -211,7 +178,8 @@ public class AssignSalesmanFrame extends JFrame {
     private void assignButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_assignButtonActionPerformed
         String salesmanUsername = (String) salesmanComboBox.getSelectedItem();
         String destinationName = (String) destinationComboBox.getSelectedItem();
-        adminInteraction.assignSalesmanToDestination(salesmanUsername, destinationName);
+        messageLabel.setText(adminInteraction.assignSalesmanToDestination(salesmanUsername, destinationName)
+                ? "Salesman assigned." : "Failed. Already assigned?");
 
     }//GEN-LAST:event_assignButtonActionPerformed
 

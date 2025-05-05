@@ -20,7 +20,7 @@ public class Report {
 
     public Report(int reportID, LocalDate date, double totalSales, double totalCommission, String reportType ) {
         this.reportID = reportID;
-        this.date = LocalDate.now();
+        this.date = date;
         this.totalSales = totalSales;
         this.totalCommission = totalCommission;
         this.reportType = reportType;
@@ -45,6 +45,6 @@ public class Report {
     @Override
     public String toString() {
         return "Report{" + "ID=" + reportID + ", date=" + date + ", totalSales=" + totalSales +
-               ", totalCommission=" + totalCommission + ", type='" + reportType ;
+               ", totalCommission=" + totalCommission + ", type='" + reportType + "'}";
     }
 }

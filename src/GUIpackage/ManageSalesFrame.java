@@ -7,63 +7,85 @@ package GUIpackage;
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 
+import salesmantrackingg22.Destination;
 import salesmantrackingg22.SalesRecord;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import Controller.*;
 
 public class ManageSalesFrame extends javax.swing.JFrame {
-    private List<SalesRecord> salesRecords;
-    private int salesmanID;
+    private List<SalesRecord> salesRecords; // same order as the table rows
     private SalesmanInteraction salesmanInteraction;
-    private int selectedRow = -1;
 
     public ManageSalesFrame(List<SalesRecord> salesRecords, int salesmanID, SalesmanInteraction salesmanInteraction) {
-        this.salesRecords = (salesRecords != null) ? new ArrayList<>(salesRecords) : new ArrayList<>();
-        this.salesmanID = salesmanID;
+        this.salesRecords = salesRecords.stream().filter(r -> r.getSalesmanID() == salesmanID).toList();
         this.salesmanInteraction = salesmanInteraction;
         initComponents();
-        populateTable();
-    }
-
-    private void populateTable() {
-        DefaultTableModel model = new DefaultTableModel();
-        model.addColumn("ID");
-        model.addColumn("Date");
-        model.addColumn("Amount");
-        if (salesRecords != null) {
-            for (SalesRecord record : salesRecords) {
-                if (record != null && record.getSalesmanID() == salesmanID) {
-                    model.addRow(new Object[]{
-                        record.getRecordID(),
-                        record.getDate() != null ? record.getDate().toString() : "N/A",
-                        record.getAmount()
-                    });
-                }
-            }
+        // The form's near-white text is unreadable on the default light background
+        for (java.awt.Component c : new java.awt.Component[]{salesTableMouseClicked, dateLabel, amountLabel,
+            addButton, updateButton, closeButton}) {
+            c.setForeground(java.awt.Color.BLACK);
         }
-        salesTableMouseClicked.setModel(model);
         salesTableMouseClicked.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent evt) {
-                selectedRow = salesTableMouseClicked.getSelectedRow();
-                if (selectedRow >= 0) {
-                    SalesRecord record = salesRecords.get(selectedRow);
-                    dateField.setText(record.getDate() != null ? record.getDate().toString() : "");
+                int row = salesTableMouseClicked.getSelectedRow();
+                if (row >= 0) {
+                    SalesRecord record = ManageSalesFrame.this.salesRecords.get(row);
+                    dateField.setText(record.getDate().toString());
                     amountField.setText(String.valueOf(record.getAmount()));
                 }
             }
         });
+        populateTable();
     }
 
-    private void syncSalesRecords() {
-        salesmanInteraction.getSalesRecords().clear();
-        salesmanInteraction.getSalesRecords().addAll(salesRecords);
+    private void populateTable() {
+        DefaultTableModel model = new DefaultTableModel(new Object[]{"ID", "Date", "Amount"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false; // cell edits would not be saved
+            }
+        };
+        for (SalesRecord record : salesRecords) {
+            model.addRow(new Object[]{record.getRecordID(), record.getDate(), record.getAmount()});
+        }
+        salesTableMouseClicked.setModel(model);
+    }
+
+    private void reload() {
+        salesRecords = salesmanInteraction.getSalesRecords();
+        populateTable();
+        dateField.setText("");
+        amountField.setText("");
+    }
+
+    private void showError(String message) {
+        JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
+    }
+
+    private interface SaleAction {
+        void run(LocalDate date, double amount) throws SQLException;
+    }
+
+    /** Parses the two fields, runs the action with them and reports anything that goes wrong. */
+    private void withInput(SaleAction action) {
+        try {
+            LocalDate date = LocalDate.parse(dateField.getText().trim(), DateTimeFormatter.ISO_LOCAL_DATE);
+            double amount = Double.parseDouble(amountField.getText().trim());
+            action.run(date, amount);
+        } catch (DateTimeParseException e) {
+            showError("Invalid date format. Use YYYY-MM-DD.");
+        } catch (NumberFormatException e) {
+            showError("Invalid amount. Enter a number.");
+        } catch (SQLException | IllegalArgumentException | IllegalStateException e) {
+            showError(e.getMessage());
+        }
     }
 
 
@@ -214,26 +236,22 @@ public class ManageSalesFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void updateButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_updateButtonActionPerformed
-        if (selectedRow >= 0) {
-        try {
-            String dateStr = dateField.getText();
-            double amount = Double.parseDouble(amountField.getText());
-            LocalDate date = LocalDate.parse(dateStr, DateTimeFormatter.ISO_LOCAL_DATE);
-            SalesRecord record = salesRecords.get(selectedRow);
-            record.setDate(date);
-            record.setAmount(amount);
-            populateTable();
-            dateField.setText("");
-            amountField.setText("");
-            JOptionPane.showMessageDialog(this, "Record updated successfully!");
-        } catch (DateTimeParseException e) {
-            JOptionPane.showMessageDialog(this, "Invalid date format. Use YYYY-MM-DD.", "Error", JOptionPane.ERROR_MESSAGE);
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Invalid amount. Enter a number.", "Error", JOptionPane.ERROR_MESSAGE);
+        int row = salesTableMouseClicked.getSelectedRow();
+        if (row < 0) {
+            showError("Select a row to update.");
+            return;
         }
-    } else {
-        JOptionPane.showMessageDialog(this, "Select a row to update.", "Error", JOptionPane.ERROR_MESSAGE);
-    }
+        SalesRecord record = salesRecords.get(row);
+        withInput((date, amount) -> {
+            boolean updated = salesmanInteraction.editSale(
+                    record.getRecordID(), date, amount, record.getDestinationID());
+            reload();
+            if (updated) {
+                JOptionPane.showMessageDialog(this, "Record updated successfully!");
+            } else {
+                showError("This record no longer exists.");
+            }
+        });
     }//GEN-LAST:event_updateButtonActionPerformed
 
     private void closeButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_closeButtonActionPerformed
@@ -241,21 +259,21 @@ public class ManageSalesFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_closeButtonActionPerformed
 
     private void addButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addButtonActionPerformed
-      try {
-        String dateStr = dateField.getText();
-        double amount = Double.parseDouble(amountField.getText());
-        LocalDate date = LocalDate.parse(dateStr, DateTimeFormatter.ISO_LOCAL_DATE);
-        SalesRecord newRecord = new SalesRecord(date, amount, salesmanID);
-        salesRecords.add(newRecord); // Update local list only
-        populateTable();
-        dateField.setText("");
-        amountField.setText("");
-        JOptionPane.showMessageDialog(this, "Record added successfully!");
-    } catch (DateTimeParseException e) {
-        JOptionPane.showMessageDialog(this, "Invalid date format. Use YYYY-MM-DD.", "Error", JOptionPane.ERROR_MESSAGE);
-    } catch (NumberFormatException e) {
-        JOptionPane.showMessageDialog(this, "Invalid amount. Enter a number.", "Error", JOptionPane.ERROR_MESSAGE);
-    }
+        withInput((date, amount) -> {
+            Object[] destinations = salesmanInteraction.displayDestination().toArray();
+            if (destinations.length == 0) {
+                showError("You have no assigned destinations. Ask an admin to assign one.");
+                return;
+            }
+            Destination destination = (Destination) JOptionPane.showInputDialog(this, "Destination of this sale:",
+                    "Add Record", JOptionPane.QUESTION_MESSAGE, null, destinations, destinations[0]);
+            if (destination == null) {
+                return; // cancelled
+            }
+            salesmanInteraction.AddSale(date, amount, destination.getDestinationID());
+            reload();
+            JOptionPane.showMessageDialog(this, "Record added successfully!");
+        });
     }//GEN-LAST:event_addButtonActionPerformed
 
     /**

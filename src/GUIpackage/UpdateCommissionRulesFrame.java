@@ -403,11 +403,14 @@ private AdminInteraction adminInteraction;
                 return;
             }
 
-         adminInteraction.UpdateCommissionRulesFrame(threshold1,threshold2 ,threshold3 , percentage1,  percentage2, percentage3); 
-            return;
+            boolean updated = adminInteraction.UpdateCommissionRulesFrame(threshold1, threshold2, threshold3,
+                    percentage1, percentage2, percentage3);
+            JOptionPane.showMessageDialog(null, updated ? "Commission rules updated."
+                    : "There are no commissions to apply the rules to yet.");
         } catch (NumberFormatException ex) {
               JOptionPane.showMessageDialog(null,"Please enter valid numeric values.");
-            return;
+        } catch (IllegalArgumentException | SQLException ex) {
+            JOptionPane.showMessageDialog(null, ex.getMessage());
         }
    
 

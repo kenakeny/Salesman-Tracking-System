@@ -6,9 +6,6 @@ package salesmantrackingg22;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.util.*;
-import javax.swing.JOptionPane;
-import salesmantrackingg22.DBConnection;
 /**
  *
  * @author user
@@ -17,27 +14,24 @@ import salesmantrackingg22.DBConnection;
 public class BankingSystem {
     private BankingSystem() {
     }
-    
+
     public static BankingSystem getInstance() {
         return BankingSystemHolder.INSTANCE;
     }
-    
+
     private static class BankingSystemHolder {
 
         private static final BankingSystem INSTANCE = new BankingSystem();
     }
-    public void processCommission(int recordID){
-    try (Connection conn = DBConnection.getConnection()) {
-            String sql = "UPDATE commissions SET status = 'PAID' WHERE commission_id = " +
-                         "(SELECT commission_id FROM sales_records WHERE record_id = ?)";
-            PreparedStatement ps = conn.prepareStatement(sql);
+
+    /** @return false if the sale has no commission left to pay */
+    public boolean processCommission(int recordID) throws SQLException {
+        String sql = "UPDATE commissions SET status = 'PAID' "
+                + "WHERE record_id = ? AND (status IS NULL OR status <> 'PAID')";
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, recordID);
-            int rows = ps.executeUpdate();
-            JOptionPane.showMessageDialog(null, rows !=0 ? "Commission marked as PAID." : "Record not found.");
-        } catch (SQLException e) {
-            e.printStackTrace();
+            return ps.executeUpdate() > 0;
         }
     }
-
-    
 }

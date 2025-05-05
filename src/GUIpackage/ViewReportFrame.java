@@ -18,6 +18,13 @@ private AdminInteraction adminInteraction;
 group.add(salesmanRadioButton);
 group.add(destinationRadioButton);
 salesmanRadioButton.setSelected(true);
+        // Override form defaults: closing this window exited the whole app, and the years stopped at 2025
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        yearComboBox.removeAllItems();
+        int thisYear = java.time.Year.now().getValue();
+        for (int year = thisYear; year > thisYear - 10; year--) {
+            yearComboBox.addItem(String.valueOf(year));
+        }
     }
 
  private void loadReport() {

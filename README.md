@@ -1,0 +1,71 @@
+# Salesman Tracking System
+
+A Java Swing desktop app with an Apache Derby database. Admins manage salesmen, destinations, goals,
+commissions and reports. Salesmen record sales and follow their commissions and goal.
+
+Requires JDK 21 or newer. All libraries are in `lib/`.
+
+## Structure
+
+| Path | Contents |
+| --- | --- |
+| `src/GUIpackage/` | Swing frames with their NetBeans `.form` files |
+| `src/Controller/` | `AdminInteraction` and `SalesmanInteraction`: login, and the calls the frames make |
+| `src/salesmantrackingg22/` | Domain classes, JDBC access and `Main` |
+| `test/SalesmanTrackingTest.java` | Self-contained test suite, no test framework needed |
+
+## Features
+
+- **Commission and goal progress** (`CommissionCalculator`, `GoalProgress`): a base rate on all sales, plus a
+  bonus rate on all sales once the goal is met. Also gives the amount remaining and the completion percentage.
+  The default is 5% + 2%; use `new CommissionCalculator(base, bonus)` for other rates. A goal of 0 means no goal.
+  Salesmen see this under *Total Sales*.
+- **Analytics** (`SalesAnalytics`): a leaderboard ranked by total sales, average deal or goal attainment, sales
+  per destination, and CSV exports of sales and commissions. There is no screen for these yet:
+
+  ```java
+  SalesAnalytics.leaderboard(CommissionCalculator.DEFAULT, SalesmanPerformance::goalAttainment);
+  SalesAnalytics.exportSalesCsv(Path.of("sales.csv"));
+  SalesAnalytics.exportCommissionCsv(Path.of("commissions.csv"), CommissionCalculator.DEFAULT);
+  ```
+
+- **Validation and schema setup** (`InputValidator`, `SchemaInitializer`): rejects negative or non-numeric
+  amounts, goals and rates. Missing tables are created at startup and existing ones are left alone. If there is
+  no admin, the app asks you to create one.
+
+Each new sale gets a `PENDING` commission at the default base rate. The goal bonus depends on the running total,
+so it appears in the goal and leaderboard figures, not in the individual commissions.
+
+## Compile and run
+
+Run these in PowerShell from the project root:
+
+```powershell
+$cp = "lib/derby.jar;lib/derbyclient.jar;lib/derbyshared.jar;lib/absolutelayout/AbsoluteLayout.jar"
+
+javac -d out -cp $cp (Get-ChildItem src, test -Recurse -Filter *.java).FullName
+```
+
+Run with an embedded database, created in `salesdb/` on first use:
+
+```powershell
+java "-Dsalesman.db.url=jdbc:derby:salesdb;create=true" -cp "out;src;$cp" salesmantrackingg22.Main
+```
+
+`src` is on the classpath because the icons are loaded from there. Without `-Dsalesman.db.url`, the app connects
+to a Derby network server at `jdbc:derby://localhost:1527/bue`, which must already be running.
+
+## Test
+
+```powershell
+java -cp "out;$cp" SalesmanTrackingTest
+```
+
+The exit code is 0 if everything passes and 1 otherwise. The tests use an embedded database in a temp directory,
+which is deleted afterwards. Use this command rather than NetBeans' *Test Project*, which expects JUnit.
+
+## Known limitations
+
+- Passwords are stored as plain text.
+- The thresholds and percentages under *Update Commission Rules* are saved but not used in any calculation.
+- Money is stored as `DOUBLE`, like in the original database; commissions are rounded to cents.

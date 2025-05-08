@@ -25,6 +25,12 @@ salesmanRadioButton.setSelected(true);
         for (int year = thisYear; year > thisYear - 10; year--) {
             yearComboBox.addItem(String.valueOf(year));
         }
+        ((DefaultTableModel) reportTable.getModel()).setRowCount(0); // the form starts with four blank rows
+        // The form fixes these labels at 37px, too narrow for "Month:" at the default size
+        for (JLabel label : new JLabel[]{jLabel1, jLabel2, jLabel3}) {
+            label.setFont(UITheme.font(java.awt.Font.PLAIN, 11));
+        }
+        UITheme.styleFrame(this, "View Reports");
     }
 
  private void loadReport() {

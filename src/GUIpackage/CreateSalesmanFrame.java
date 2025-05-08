@@ -14,6 +14,8 @@ public class CreateSalesmanFrame extends JFrame {
     public CreateSalesmanFrame(AdminInteraction adminInteraction) {
         this.adminInteraction = adminInteraction;
         initComponents();
+        UITheme.dockStatus(this, statusLabel);
+        UITheme.styleFrame(this, "Create Salesman");
     }
 
     private void createSalesman() {

@@ -16,18 +16,20 @@ Requires JDK 21 or newer. All libraries are in `lib/`.
 
 ## Features
 
+- **Modernized Swing UI** (`UITheme`): pure Java Swing (JDK 21, zero extra dependencies) using Nimbus with a
+  slate/navy + emerald palette, Segoe UI / SansSerif typography, rounded buttons with hover states, styled striped
+  tables with right-aligned numeric columns, centered windows, and `DISPOSE_ON_CLOSE` on secondary frames.
+  NetBeans `.form` layouts stay intact; `UITheme.styleFrame` runs after `initComponents()`.
 - **Commission and goal progress** (`CommissionCalculator`, `GoalProgress`): a base rate on all sales, plus a
   bonus rate on all sales once the goal is met. Also gives the amount remaining and the completion percentage.
   The default is 5% + 2%; use `new CommissionCalculator(base, bonus)` for other rates. A goal of 0 means no goal.
-  Salesmen see this under *Total Sales*.
-- **Analytics** (`SalesAnalytics`): a leaderboard ranked by total sales, average deal or goal attainment, sales
-  per destination, and CSV exports of sales and commissions. There is no screen for these yet:
-
-  ```java
-  SalesAnalytics.leaderboard(CommissionCalculator.DEFAULT, SalesmanPerformance::goalAttainment);
-  SalesAnalytics.exportSalesCsv(Path.of("sales.csv"));
-  SalesAnalytics.exportCommissionCsv(Path.of("commissions.csv"), CommissionCalculator.DEFAULT);
-  ```
+  Salesmen see this under *Total Sales & Goal* (`TotalSalesFrame`) with a goal progress bar and tiered commission
+  breakdown.
+- **Analytics & Leaderboard screen** (`AnalyticsFrame`, `SalesAnalytics`): opened from the *Analytics & Leaderboard*
+  button in `AdminDashboard`. Shows top KPI cards (Total Sales, Active Salesmen, Avg Goal Attainment %, Total
+  Commission), a *Salesman Leaderboard* tab rankable by total sales, goal attainment, or average deal, a
+  *Destination Breakdown* tab, and one-click *Export Sales CSV*, *Export Commissions CSV*, and *Refresh* actions
+  backed by `JFileChooser` and `SalesAnalytics`.
 
 - **Validation and schema setup** (`InputValidator`, `SchemaInitializer`): rejects negative or non-numeric
   amounts, goals and rates. Missing tables are created at startup and existing ones are left alone. If there is

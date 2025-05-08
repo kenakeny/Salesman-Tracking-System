@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Main.java to edit this template
  */
 package salesmantrackingg22;
+import GUIpackage.UITheme;
 import GUIpackage.chooseType;
 import java.sql.SQLException;
 import javax.swing.JOptionPane;
@@ -18,6 +19,7 @@ public class Main {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
+        UITheme.install(); // first, so that the dialogs below are themed too
         try {
             SchemaInitializer.initialize();
             if (!SchemaInitializer.hasAdmin() && !createFirstAdmin()) {

@@ -15,6 +15,8 @@ public class chooseType extends javax.swing.JFrame {
      */
     public chooseType() {
         initComponents();
+        UITheme.styleFrame(this, "Welcome - Salesman Tracking System");
+        UITheme.styleTileButton(AdminChoose);
     }
 
     /**

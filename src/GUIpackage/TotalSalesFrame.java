@@ -9,8 +9,18 @@ import salesmantrackingg22.CommissionCalculator;
 import salesmantrackingg22.GoalProgress;
 import salesmantrackingg22.SalesRecord;
 import Controller.*;
+import java.awt.BorderLayout;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JProgressBar;
 
 public class TotalSalesFrame extends javax.swing.JFrame {
     private double totalSales;
@@ -27,27 +37,101 @@ public class TotalSalesFrame extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "No salesman logged in.", "Warning", JOptionPane.WARNING_MESSAGE);
         }
         initComponents();
-        // The form's near-white text is unreadable on the default light background
-        for (java.awt.Component c : new java.awt.Component[]{jLabel1, totalSalesLabel, closeButton}) {
-            c.setForeground(java.awt.Color.BLACK);
-        }
+        UITheme.styleFrame(this, "Total Sales & Goal Progress");
         displayTotalSales();
         displayBreakdown();
+
+        JPanel page = new JPanel(new BorderLayout());
+        page.setBackground(UITheme.PAGE);
+        page.add(getContentPane(), BorderLayout.CENTER);
+        page.add(createSummary(salesmanInteraction.getGoalProgress()), BorderLayout.EAST);
+        setContentPane(page);
+        UITheme.packAndCenter(this);
+    }
+
+    /** Goal progress and commission tiers, shown next to the generated form. */
+    private static JPanel createSummary(GoalProgress progress) {
+        CommissionCalculator calculator = CommissionCalculator.DEFAULT;
+        double commission = calculator.calculate(progress);
+        double base = calculator.baseCommission(progress.totalSales());
+        boolean hasGoal = progress.salesGoal() > 0;
+
+        JPanel card = UITheme.card(new GridBagLayout());
+        addHeading(card, "Goal Progress");
+        addRow(card, "Sales goal", hasGoal ? money(progress.salesGoal()) : "No goal set", false);
+        addRow(card, "Remaining to goal", hasGoal ? money(progress.remaining()) : "-", false);
+        addRow(card, "Completion", hasGoal ? percent(progress) : "-", false);
+
+        JProgressBar bar = new JProgressBar(0, 100);
+        UITheme.styleProgressBar(bar);
+        bar.setValue((int) Math.min(100, progress.completionPercent()));
+        bar.setStringPainted(true);
+        bar.setString(!hasGoal ? "No goal set" : progress.goalMet() ? "Goal reached" : percent(progress));
+        addWide(card, bar, 6);
+
+        addHeading(card, "Tiered Commission");
+        addRow(card, String.format("Base (%.1f%% of sales)", calculator.baseRate()), money(base), false);
+        addRow(card, String.format("Goal bonus (+%.1f%%)", calculator.bonusRate()),
+                progress.goalMet() ? money(commission - base) : "Goal not met", false);
+        addRow(card, "Total commission", money(commission), true);
+
+        JPanel margin = new JPanel(new BorderLayout());
+        margin.setBackground(UITheme.PAGE);
+        margin.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 20));
+        margin.add(card, BorderLayout.NORTH);
+        return margin;
+    }
+
+    private static void addHeading(JPanel card, String text) {
+        JLabel heading = new JLabel(text);
+        heading.setFont(UITheme.font(Font.BOLD, 15));
+        addWide(card, heading, card.getComponentCount() == 0 ? 0 : 22);
+    }
+
+    private static void addWide(JPanel card, JComponent component, int topMargin) {
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
+        gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(topMargin, 0, 6, 0);
+        card.add(component, gbc);
+    }
+
+    private static void addRow(JPanel card, String name, String value, boolean emphasized) {
+        JLabel nameLabel = new JLabel(name);
+        nameLabel.setForeground(UITheme.MUTED);
+        JLabel valueLabel = new JLabel(value);
+        valueLabel.setFont(UITheme.font(Font.BOLD, emphasized ? 15 : 12));
+        valueLabel.setForeground(emphasized ? UITheme.EMERALD : UITheme.TEXT);
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(4, 0, 4, 16);
+        gbc.weightx = 1;
+        gbc.anchor = GridBagConstraints.LINE_START;
+        gbc.gridx = 0;
+        card.add(nameLabel, gbc);
+        gbc.insets = new Insets(4, 0, 4, 0);
+        gbc.weightx = 0;
+        gbc.anchor = GridBagConstraints.LINE_END;
+        gbc.gridx = 1;
+        card.add(valueLabel, gbc);
+    }
+
+    private static String money(double amount) {
+        return String.format("$%,.2f", amount);
+    }
+
+    private static String percent(GoalProgress progress) {
+        return String.format("%.1f%%", progress.completionPercent());
     }
 
     private void displayTotalSales() {
-        totalSalesLabel.setText("Total Sales: $" + String.format("%.2f", totalSales));
+        totalSalesLabel.setText("Total Sales: " + money(totalSales));
     }
 
     private void displayBreakdown() {
         StringBuilder sb = new StringBuilder();
-        GoalProgress progress = salesmanInteraction.getGoalProgress();
-        if (progress.salesGoal() > 0) {
-            sb.append(String.format("Goal: $%.2f, %.1f%% complete, $%.2f remaining%n",
-                    progress.salesGoal(), progress.completionPercent(), progress.remaining()));
-        }
-        sb.append(String.format("Commission including goal bonus: $%.2f%n%n",
-                CommissionCalculator.DEFAULT.calculate(progress)));
         for (SalesRecord record : salesRecords) {
             if (salesmanID == 0 || record.getSalesmanID() == salesmanID) {
                 sb.append("Date: ").append(record.getDate())
@@ -154,16 +238,7 @@ public class TotalSalesFrame extends javax.swing.JFrame {
      * @param args the command line arguments
      */
    public static void main(String args[]) {
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ClassNotFoundException | InstantiationException | IllegalAccessException | javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(TotalSalesFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        }
+        UITheme.install();
 
         java.awt.EventQueue.invokeLater(() -> {
             SalesmanInteraction si = new SalesmanInteraction();

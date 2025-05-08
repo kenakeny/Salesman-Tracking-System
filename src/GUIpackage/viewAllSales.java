@@ -11,7 +11,8 @@ import java.sql.*;
 private AdminInteraction adminInteraction;
 
 public viewAllSales(AdminInteraction adminInteraction) {
-    initComponents(); 
+    initComponents();
+    UITheme.styleFrame(this, "All Sales");
     this.adminInteraction = adminInteraction;
 
             String[] columnNames = {"Record ID", "Date", "Amount", "Salesman", "Status"};

@@ -15,6 +15,8 @@ public class CreateDestinationFrame extends JFrame {
         this.adminInteraction = adminInteraction;
 
         initComponents();
+        UITheme.dockStatus(this, messageLabel);
+        UITheme.styleFrame(this, "Create Destination");
     }
 
 

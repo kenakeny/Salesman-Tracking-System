@@ -26,8 +26,56 @@ public class AdminDashboard extends javax.swing.JFrame {
     public AdminDashboard() {
         adminInteraction = new AdminInteraction();
         initComponents();
-        mainPanel.setVisible(false);
+        Password.setText(""); // the form's placeholder would be submitted as the password
+        viewsales.setText("View All Sales");
+        generatereport.setText("Generate Report");
+        viewreport.setText("View Reports");
+        assignsalesman.setText("<html><div align='center'>Assign Salesman<br>to Destination</div></html>");
+        newdestination.setText("<html><div align='center'>Create New<br>Destination</div></html>");
+        paycommission.setText("Pay Commission");
+        setsalesmangoal.setText("<html><div align='center'>Set Salesman<br>Sales Goal</div></html>");
+        updaterules.setText("<html><div align='center'>Update<br>Commission Rules</div></html>");
+        newsalesman.setText("<html><div align='center'>Create New<br>Salesman</div></html>");
+        UITheme.styleFrame(this, "Admin Dashboard - Salesman Tracking System");
 
+        // The form stacks the login over the dashboard; show only the login until it succeeds
+        JPanel loginPage = new JPanel(new GridBagLayout());
+        loginPage.setBackground(UITheme.PAGE);
+        loginPage.setBorder(BorderFactory.createEmptyBorder(60, 80, 60, 80));
+        loginPage.add(loginPanel);
+        setContentPane(loginPage);
+        UITheme.packAndCenter(this);
+    }
+
+    private void showDashboard() {
+        JLabel title = new JLabel("Admin Dashboard");
+        title.setFont(UITheme.font(Font.BOLD, 18));
+        title.setForeground(Color.WHITE);
+        JButton analytics = new JButton("Analytics & Leaderboard");
+        UITheme.stylePrimaryButton(analytics);
+        analytics.addActionListener(evt -> new AnalyticsFrame().setVisible(true));
+
+        JPanel header = new JPanel(new BorderLayout());
+        header.setBackground(UITheme.NAVY);
+        header.setBorder(BorderFactory.createEmptyBorder(8, 23, 8, 23));
+        header.add(title, BorderLayout.WEST);
+        header.add(analytics, BorderLayout.EAST);
+
+        JPanel tiles = new JPanel(new BorderLayout());
+        tiles.setBackground(UITheme.PAGE);
+        tiles.setBorder(BorderFactory.createEmptyBorder(12, 0, 0, 0));
+        tiles.add(mainPanel, BorderLayout.CENTER);
+        // Scrolls on screens shorter than the form
+        JScrollPane scrollPane = new JScrollPane(tiles, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+
+        JPanel page = new JPanel(new BorderLayout());
+        page.add(header, BorderLayout.NORTH);
+        page.add(scrollPane, BorderLayout.CENTER);
+        setContentPane(page);
+        UITheme.packAndCenter(this);
     }
 
     /**
@@ -746,26 +794,18 @@ public class AdminDashboard extends javax.swing.JFrame {
     public void login(String username, String password) {
         if (adminInteraction.verifyLogin(username, password)) {
             JOptionPane.showMessageDialog(this, "Login successful!");
-
-            loginPanel.setVisible(false);
-
-            mainPanel.setSize(1000, 700);
-            mainPanel.setVisible(true);
-            revalidate();
-            repaint();
+            showDashboard();
         } else {
             JOptionPane.showMessageDialog(this, "Invalid credentials. Please try again.",
                     "Login Failed", JOptionPane.ERROR_MESSAGE);
         }
     }
     private void loginbMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_loginbMouseExited
-        loginb.setBackground(new Color(222, 222, 222)); // Light blue on hover
-        loginb.setForeground(Color.BLACK);
+        // UITheme paints the hover effect
     }//GEN-LAST:event_loginbMouseExited
 
     private void loginbMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_loginbMouseEntered
-        loginb.setBackground(new Color(27, 121, 246)); // Light blue on hover
-        loginb.setForeground(Color.WHITE);        // TODO add your handling code here:
+        // UITheme paints the hover effect
     }//GEN-LAST:event_loginbMouseEntered
 
     private void namefieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_namefieldActionPerformed
@@ -834,36 +874,12 @@ public class AdminDashboard extends javax.swing.JFrame {
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(AdminDashboard.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(AdminDashboard.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(AdminDashboard.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(AdminDashboard.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
+        UITheme.install();
 
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                AdminDashboard form = new AdminDashboard();
-                form.setSize(755, 690);
-                form.setLocationRelativeTo(null);
-                form.setVisible(true);
+                new AdminDashboard().setVisible(true);
             }
         });
     }

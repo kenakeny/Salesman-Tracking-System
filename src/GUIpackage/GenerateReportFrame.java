@@ -11,6 +11,11 @@ public class GenerateReportFrame extends JFrame {
     public GenerateReportFrame(AdminInteraction adminInteraction) {
         this.adminInteraction = adminInteraction;
         initComponents();
+        input.setToolTipText("Destination or salesman ID");
+        UITheme.dockStatus(this, messageLabel);
+        UITheme.styleFrame(this, "Generate Report");
+        // The form fixes this button at 110px, too narrow for its text with the usual padding
+        generatebutton.setBorder(BorderFactory.createEmptyBorder(6, 2, 6, 2));
     }
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {

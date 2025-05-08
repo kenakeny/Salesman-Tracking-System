@@ -26,11 +26,7 @@ public class ManageSalesFrame extends javax.swing.JFrame {
         this.salesRecords = salesRecords.stream().filter(r -> r.getSalesmanID() == salesmanID).toList();
         this.salesmanInteraction = salesmanInteraction;
         initComponents();
-        // The form's near-white text is unreadable on the default light background
-        for (java.awt.Component c : new java.awt.Component[]{salesTableMouseClicked, dateLabel, amountLabel,
-            addButton, updateButton, closeButton}) {
-            c.setForeground(java.awt.Color.BLACK);
-        }
+        UITheme.styleFrame(this, "Manage Sales");
         salesTableMouseClicked.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent evt) {

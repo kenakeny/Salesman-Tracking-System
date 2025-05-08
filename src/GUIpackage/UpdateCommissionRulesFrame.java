@@ -10,7 +10,8 @@ private AdminInteraction adminInteraction;
     public UpdateCommissionRulesFrame(AdminInteraction adminInteraction) {
                 this.adminInteraction=adminInteraction;
 
-    initComponents();
+        initComponents();
+        UITheme.styleFrame(this, "Update Commission Rules");
     }
     
             

@@ -8,6 +8,8 @@ private AdminInteraction adminInteraction;
     public PayCommissionFrame(AdminInteraction adminInteraction) {
         this.adminInteraction=adminInteraction;
         initComponents();
+        UITheme.dockStatus(this, messageLabel6);
+        UITheme.styleFrame(this, "Pay Commission");
     }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents

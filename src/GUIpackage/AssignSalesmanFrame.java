@@ -12,6 +12,8 @@ public class AssignSalesmanFrame extends JFrame {
     public AssignSalesmanFrame(AdminInteraction adminInteraction) {
         this.adminInteraction = adminInteraction;
         initComponents();
+        UITheme.dockStatus(this, messageLabel);
+        UITheme.styleFrame(this, "Assign Salesman to Destination");
         fill(salesmanComboBox, "SELECT username FROM salesmen", "No Salesmen Available");
         fill(destinationComboBox, "SELECT location FROM destinations", "No Destinations Available");
     }

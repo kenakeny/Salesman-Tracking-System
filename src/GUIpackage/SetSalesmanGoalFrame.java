@@ -10,6 +10,9 @@ public class SetSalesmanGoalFrame extends JFrame {
     public SetSalesmanGoalFrame(AdminInteraction adminInteraction) {
         this.adminInteraction = adminInteraction;
         initComponents();
+        setGoalButton.setText("Set Goal"); // the form says "Create Salesman"
+        UITheme.dockStatus(this, messagelabel);
+        UITheme.styleFrame(this, "Set Sales Goal");
     }
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {

@@ -5,6 +5,22 @@ commissions and reports. Salesmen record sales and follow their commissions and 
 
 Requires JDK 21 or newer. All libraries are in `lib/`.
 
+## Screenshots
+
+### Analytics & Leaderboard
+![Analytics & Leaderboard](docs/screenshots/analytics-leaderboard.png)
+
+### Goal Progress & Tiered Commission
+![Total Sales & Goal Progress](docs/screenshots/total-sales-goal.png)
+
+<details>
+<summary>More screens (Destination Breakdown & Admin Dashboard)</summary>
+
+![Destination Breakdown](docs/screenshots/analytics-destinations.png)
+![Admin Dashboard](docs/screenshots/admin-dashboard.png)
+
+</details>
+
 ## Structure
 
 | Path | Contents |
@@ -71,3 +87,7 @@ which is deleted afterwards. Use this command rather than NetBeans' *Test Projec
 - Passwords are stored as plain text.
 - The thresholds and percentages under *Update Commission Rules* are saved but not used in any calculation.
 - Money is stored as `DOUBLE`, like in the original database; commissions are rounded to cents.
+
+## License
+
+Licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE).
